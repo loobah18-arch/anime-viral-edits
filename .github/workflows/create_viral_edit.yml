@@ -2,7 +2,8 @@ name: 🎬 MrBeast Viral Edits (Chainsaw Man Style)
 
 on:
   schedule:
-    - cron: '0 12 * * *'
+    # 21:30 UTC daily; upload_gate.py then waits for 7:00 PM America/New_York
+    - cron: '30 21 * * *'
   workflow_dispatch:
     inputs:
       video_count:
@@ -18,6 +19,11 @@ on:
         required: false
         default: true
         type: boolean
+      wait_for_slot:
+        description: 'Wait for the 7:00 PM New York slot before uploading'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -25,7 +31,7 @@ permissions:
 jobs:
   create_viral_edit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
 
     steps:
       - name: 📥 Checkout
@@ -51,10 +57,26 @@ jobs:
       - name: 🎬 Create edits
         run: python create_viral_edit.py
 
+      - name: ⏰ Upload gate (7:00 PM New York slot + 20h guard)
+        id: gate
+        if: inputs.upload_to_youtube == true
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+          WAIT_FOR_SLOT: ${{ inputs.wait_for_slot }}
+        run: python upload_gate.py
+
       - name: 📤 Upload to YouTube
         if: inputs.upload_to_youtube == true
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
-        run: python upload_to_youtube.py
+          GATE_PROCEED: ${{ steps.gate.outputs.proceed }}
+        run: |
+          if [ "$GATE_PROCEED" != "true" ]; then
+            echo "⏭️ Upload gate said skip (proceed=$GATE_PROCEED)"
+            exit 0
+          fi
+          python upload_to_youtube.py

@@ -15,7 +15,7 @@ Automated anime edit creator using GitHub Actions.
    - `CLIENT_SECRET` - YouTube OAuth client secret
    - `REFRESH_TOKEN` - YouTube OAuth refresh token
 
-2. Run workflow manually or wait for daily schedule (12pm)
+2. Run workflow manually or wait for the daily schedule: starts 21:30 UTC; when it uploads, the upload lands at 7:00 PM America/New_York (±20 min, EST/EDT aware). Manual runs upload immediately unless `wait_for_slot` is set.
 
 ## Style
 - 60fps interpolation
