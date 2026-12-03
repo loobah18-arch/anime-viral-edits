@@ -171,3 +171,8 @@ def test_should_wait():
     assert g.should_wait("workflow_dispatch", "false") is False
     assert g.should_wait("workflow_dispatch", "") is False
     assert g.should_wait("workflow_dispatch", "true") is True
+
+
+def test_est_fast_build_still_waits():
+    # cron 21:30 UTC, build done at 21:32 -> 148 min to the EST slot: must wait, not skip
+    assert g.slot_decision(utc(2027, 1, 15, 21, 32))[0] == "wait"

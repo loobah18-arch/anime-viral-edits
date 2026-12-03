@@ -26,7 +26,7 @@ NY = ZoneInfo("America/New_York")
 SLOT_HOUR = 19
 SLOT_MINUTE = 0
 LATE_TOLERANCE = timedelta(minutes=20)
-MAX_WAIT = timedelta(minutes=140)
+MAX_WAIT = timedelta(minutes=180)
 GUARD = timedelta(hours=20)
 
 
